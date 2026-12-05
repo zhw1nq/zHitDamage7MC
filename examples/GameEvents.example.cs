@@ -2,11 +2,11 @@ using SwiftlyS2.Shared.GameEventDefinitions;
 using SwiftlyS2.Shared.Misc;
 using SwiftlyS2.Shared.GameEvents;
 
-namespace zHitDamage7GC;
+namespace zHitDamage7MC;
 
 
 /// This is an example that shows various gameevent API.
-public partial class zHitDamage7GC
+public partial class zHitDamage7MC
 {
 
   public void InitializeGameEvents()

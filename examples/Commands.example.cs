@@ -1,11 +1,11 @@
 using SwiftlyS2.Shared.Commands;
 
-namespace zHitDamage7GC;
+namespace zHitDamage7MC;
 
 /// <summary>
 /// This is an example that shows how to use commands.
 /// </summary>
-public partial class zHitDamage7GC
+public partial class zHitDamage7MC
 {
   public void InitializeCommands()
   {

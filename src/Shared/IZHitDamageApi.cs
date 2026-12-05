@@ -1,6 +1,6 @@
 using SwiftlyS2.Shared.Players;
 
-namespace zHitDamage7GC.Shared;
+namespace zHitDamage7MC.Shared;
 
 /// <summary>
 /// Public interface exposed to other SwiftlyS2 plugins to query and control hit damage settings.

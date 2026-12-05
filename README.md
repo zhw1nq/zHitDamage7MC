@@ -1,4 +1,4 @@
-# zHitDamage7GC
+# zHitDamage7MC
 
 Hit damage numbers display plugin for Counter-Strike 2 on **SwiftlyS2**.
 
@@ -9,7 +9,7 @@ Hit damage numbers display plugin for Counter-Strike 2 on **SwiftlyS2**.
 - Distance offset to prevent numbers from clipping inside player models.
 - Only visible to the attacker and their spectators (`SetTransmitState`).
 - Shotgun damage accumulation to group pellets into a single number.
-- In-game player toggle with state stored in RAM.
+- In-game player toggle with persistent preference saved in database (`misc` connection).
 - Multi-language support (English, Vietnamese, Russian, German).
 
 ## Particles
@@ -28,4 +28,4 @@ Default asset path: `particles/thuyskieu/hdg/`
 ```bash
 dotnet publish -c Release
 ```
-Output: `build/zHitDamage7GC.zip`
+Output: `build/zHitDamage7MC.zip`

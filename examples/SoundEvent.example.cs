@@ -1,11 +1,11 @@
 using SwiftlyS2.Shared.Sounds;
 
-namespace zHitDamage7GC;
+namespace zHitDamage7MC;
 
 /// <summary>
 /// This is an example that shows how to use sound event.
 /// </summary>
-public partial class zHitDamage7GC {
+public partial class zHitDamage7MC {
 
   public void InitializeSoundEvent() {
 

@@ -1,8 +1,7 @@
 {
-  "prefix": "[gold]zHitDamage7GC [silver]» ",
-  "command.enabled": "[green]Hiển thị số sát thương [default]đã bật!",
-  "command.disabled": "[red]Hiển thị số sát thương [default]đã tắt!",
-  "command.no_access": "[red]Bạn không có quyền sử dụng tính năng này!",
-  "command.only_players": "[red]Lệnh này chỉ dành cho người chơi trong game!"
+  "prefix": "[GOLD]MyProject [SILVER]» [DEFAULT]",
+  "command.enabled": "[GREEN]Hiển thị số sát thương [DEFAULT]đã bật!",
+  "command.disabled": "[RED]Hiển thị số sát thương [DEFAULT]đã tắt!",
+  "command.no_access": "[RED]Bạn không có quyền sử dụng tính năng này!",
+  "command.only_players": "[RED]Lệnh này chỉ dành cho người chơi trong game!"
 }
-

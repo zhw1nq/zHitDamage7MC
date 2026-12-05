@@ -6,9 +6,9 @@ using SwiftlyS2.Shared.Natives;
 using SwiftlyS2.Shared.Players;
 using SwiftlyS2.Shared.SchemaDefinitions;
 using SwiftlyS2.Shared.Sounds;
-using zHitDamage7GC.Config;
+using zHitDamage7MC.Config;
 
-namespace zHitDamage7GC.Managers;
+namespace zHitDamage7MC.Managers;
 
 public sealed class DamageManager
 {
@@ -102,7 +102,7 @@ public sealed class DamageManager
                         }
                         catch (Exception ex)
                         {
-                            _logger.LogDebug(ex, "[zHitDamage7GC] Error despawning particle during player cleanup.");
+                            _logger.LogDebug(ex, "[zHitDamage7MC] Error despawning particle during player cleanup.");
                         }
                     }
                 }
@@ -129,7 +129,7 @@ public sealed class DamageManager
                         }
                         catch (Exception ex)
                         {
-                            _logger.LogDebug(ex, "[zHitDamage7GC] Error despawning particle during full cleanup.");
+                            _logger.LogDebug(ex, "[zHitDamage7MC] Error despawning particle during full cleanup.");
                         }
                     }
                 }
@@ -354,8 +354,8 @@ public sealed class DamageManager
         if (config.Debug)
         {
             var victimName = victim?.Name ?? "Unknown";
-            attacker.SendChat($"[gold][DEBUG] [default]Hit [green]{victimName} [default]| Dmg: [gold]{damage} [default]| Headshot: [{(isCrit ? "lightred" : "grey")}]{isCrit} [default]| Wep: [lime]{weapon}");
-            attacker.SendChat($"[gold][DEBUG] [default]Particle: [lightblue]{firstParticlePath}");
+            attacker.SendChat($"[gold][DEBUG] [DEFAULT]Hit [GREEN]{victimName} [DEFAULT]| Dmg: [gold]{damage} [DEFAULT]| Headshot: [{(isCrit ? "lightred" : "grey")}]{isCrit} [DEFAULT]| Wep: [lime]{weapon}");
+            attacker.SendChat($"[gold][DEBUG] [DEFAULT]Particle: [lightblue]{firstParticlePath}");
         }
     }
 
@@ -380,7 +380,7 @@ public sealed class DamageManager
             var particle = _core.EntitySystem.CreateEntityByDesignerName<CParticleSystem>("info_particle_system");
             if (particle == null)
             {
-                _logger.LogWarning("[zHitDamage7GC] Failed to create info_particle_system for path: {Path}", path);
+                _logger.LogWarning("[zHitDamage7MC] Failed to create info_particle_system for path: {Path}", path);
                 return path;
             }
 
@@ -406,7 +406,7 @@ public sealed class DamageManager
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogDebug(ex, "[zHitDamage7GC] Error despawning particle.");
+                        _logger.LogDebug(ex, "[zHitDamage7MC] Error despawning particle.");
                     }
                 }
             });
@@ -415,7 +415,7 @@ public sealed class DamageManager
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[zHitDamage7GC] Error creating damage particle {Path}", path);
+            _logger.LogError(ex, "[zHitDamage7MC] Error creating damage particle {Path}", path);
             return path;
         }
     }
@@ -481,7 +481,7 @@ public sealed class DamageManager
         }
         catch (Exception ex)
         {
-            _logger.LogDebug(ex, "[zHitDamage7GC] Error playing sound event {Sound}", soundName);
+            _logger.LogDebug(ex, "[zHitDamage7MC] Error playing sound event {Sound}", soundName);
         }
     }
 

@@ -1,4 +1,4 @@
-namespace zHitDamage7GC.Config;
+namespace zHitDamage7MC.Config;
 
 public sealed class PluginConfig
 {
@@ -15,6 +15,7 @@ public sealed class PluginConfig
     public ShotgunConfig Shotgun { get; set; } = new();
     public DisplayConfig Display { get; set; } = new();
     public SoundConfig Sounds { get; set; } = new();
+    public DatabaseConfig Database { get; set; } = new();
 
     public float Distance
     {
@@ -56,4 +57,11 @@ public sealed class SoundConfig
     public string CritSoundEvent { get; set; } = "";
     public float Volume { get; set; } = 0.5f;
     public float Pitch { get; set; } = 1.0f;
+}
+
+public sealed class DatabaseConfig
+{
+    public bool Enabled { get; set; } = true;
+    public string ConnectionName { get; set; } = "misc";
+    public string TableName { get; set; } = "zhitdamage_players";
 }

@@ -64,6 +64,16 @@
       "CritSoundEvent": "",
       "Volume": 0.5,
       "Pitch": 1.0
+    },
+
+    // Database settings for persisting player toggle preferences
+    "Database": {
+      // Enable or disable database persistence (Default: true)
+      "Enabled": true,
+      // Connection name defined in SwiftlyS2's configs/database.jsonc (Default: "misc")
+      "ConnectionName": "misc",
+      // Table name used to store player toggle preferences
+      "TableName": "zhitdamage_players"
     }
   }
 }

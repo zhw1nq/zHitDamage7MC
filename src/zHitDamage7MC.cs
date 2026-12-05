@@ -11,36 +11,38 @@ using SwiftlyS2.Shared.Misc;
 using SwiftlyS2.Shared.Players;
 using SwiftlyS2.Shared.Plugins;
 using SwiftlyS2.Shared.SchemaDefinitions;
-using zHitDamage7GC.Config;
-using zHitDamage7GC.Managers;
-using zHitDamage7GC.Shared;
+using zHitDamage7MC.Config;
+using zHitDamage7MC.Managers;
+using zHitDamage7MC.Shared;
 
-namespace zHitDamage7GC;
+namespace zHitDamage7MC;
 
 [PluginMetadata(
-    Id = "zHitDamage7GC",
+    Id = "zHitDamage7MC",
     Version = "1.0.0",
-    Name = "zHitDamage7GC",
+    Name = "zHitDamage7MC",
     Author = "vhming",
     Description = "Hit Damages")]
-public partial class zHitDamage7GC : BasePlugin, IZHitDamageApi
+public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
 {
     private IOptionsMonitor<PluginConfig> _configMonitor = null!;
+    private DatabaseManager _databaseManager = null!;
     private PlayerManager _playerManager = null!;
     private DamageManager _damageManager = null!;
 
     private readonly List<Guid> _registeredCommandGuids = [];
     private EventDelegates.OnClientPutInServer? _clientPutInServerDelegate;
+    private EventDelegates.OnClientSteamAuthorize? _clientSteamAuthorizeDelegate;
     private EventDelegates.OnClientDisconnected? _clientDisconnectedDelegate;
     private EventDelegates.OnMapUnload? _mapUnloadDelegate;
 
-    public zHitDamage7GC(ISwiftlyCore core) : base(core)
+    public zHitDamage7MC(ISwiftlyCore core) : base(core)
     {
     }
 
     public override void ConfigureSharedInterface(IInterfaceManager interfaceManager)
     {
-        interfaceManager.AddSharedInterface<IZHitDamageApi, zHitDamage7GC>("zHitDamage7GC.Api.v1", this);
+        interfaceManager.AddSharedInterface<IZHitDamageApi, zHitDamage7MC>("zHitDamage7MC.Api.v1", this);
     }
 
     public override void UseSharedInterface(IInterfaceManager interfaceManager)
@@ -51,12 +53,21 @@ public partial class zHitDamage7GC : BasePlugin, IZHitDamageApi
     {
         InitializeConfiguration();
 
-        _playerManager = new PlayerManager(Core, _configMonitor, Core.Logger);
+        _databaseManager = new DatabaseManager(Core, _configMonitor, Core.Logger);
+        _playerManager = new PlayerManager(Core, _configMonitor, _databaseManager, Core.Logger);
         _damageManager = new DamageManager(Core, _configMonitor, _playerManager, Core.Logger);
+
+        if (_databaseManager.IsEnabled)
+        {
+            _ = Task.Run(() => _databaseManager.InitializeAsync());
+        }
 
         // Core events
         _clientPutInServerDelegate = OnClientPutInServer;
         Core.Event.OnClientPutInServer += _clientPutInServerDelegate;
+
+        _clientSteamAuthorizeDelegate = OnClientSteamAuthorize;
+        Core.Event.OnClientSteamAuthorize += _clientSteamAuthorizeDelegate;
 
         _clientDisconnectedDelegate = OnClientDisconnected;
         Core.Event.OnClientDisconnected += _clientDisconnectedDelegate;
@@ -67,17 +78,32 @@ public partial class zHitDamage7GC : BasePlugin, IZHitDamageApi
         // Register commands from config
         RegisterCommands();
 
+        if (hotReload)
+        {
+            _playerManager.LoadOnlinePlayers();
+        }
+
         // Listen for config reload
-        _configMonitor.OnChange(_ =>
+        _configMonitor.OnChange(_config =>
         {
             Core.Scheduler.NextTick(() =>
             {
                 RegisterCommands();
-                Core.Logger.LogInformation("[zHitDamage7GC] Configuration reloaded successfully.");
+                if (_databaseManager.IsEnabled)
+                {
+                    _ = Task.Run(async () =>
+                    {
+                        if (await _databaseManager.InitializeAsync().ConfigureAwait(false))
+                        {
+                            Core.Scheduler.NextTick(() => _playerManager.LoadOnlinePlayers());
+                        }
+                    });
+                }
+                Core.Logger.LogInformation("[zHitDamage7MC] Configuration reloaded successfully.");
             });
         });
 
-        Core.Logger.LogInformation("[zHitDamage7GC] Plugin loaded successfully (HotReload: {HotReload}).", hotReload);
+        Core.Logger.LogInformation("[zHitDamage7MC] Plugin loaded successfully (HotReload: {HotReload}).", hotReload);
     }
 
     public override void Unload()
@@ -85,6 +111,11 @@ public partial class zHitDamage7GC : BasePlugin, IZHitDamageApi
         if (_clientPutInServerDelegate != null)
         {
             Core.Event.OnClientPutInServer -= _clientPutInServerDelegate;
+        }
+
+        if (_clientSteamAuthorizeDelegate != null)
+        {
+            Core.Event.OnClientSteamAuthorize -= _clientSteamAuthorizeDelegate;
         }
 
         if (_clientDisconnectedDelegate != null)
@@ -101,7 +132,13 @@ public partial class zHitDamage7GC : BasePlugin, IZHitDamageApi
 
         _damageManager?.CleanupAll();
 
-        Core.Logger.LogInformation("[zHitDamage7GC] Plugin unloaded.");
+        if (_databaseManager != null)
+        {
+            _databaseManager.FlushPendingSavesAsync(TimeSpan.FromSeconds(3)).GetAwaiter().GetResult();
+            _databaseManager.Dispose();
+        }
+
+        Core.Logger.LogInformation("[zHitDamage7MC] Plugin unloaded.");
     }
 
     private void InitializeConfiguration()
@@ -219,6 +256,15 @@ public partial class zHitDamage7GC : BasePlugin, IZHitDamageApi
     }
 
     private void OnClientPutInServer(IOnClientPutInServerEvent @event)
+    {
+        var player = Core.PlayerManager.GetPlayer(@event.PlayerId);
+        if (player != null)
+        {
+            _playerManager.OnPlayerConnected(player);
+        }
+    }
+
+    private void OnClientSteamAuthorize(IOnClientSteamAuthorizeEvent @event)
     {
         var player = Core.PlayerManager.GetPlayer(@event.PlayerId);
         if (player != null)

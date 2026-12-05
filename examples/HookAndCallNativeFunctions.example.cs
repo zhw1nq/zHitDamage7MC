@@ -2,12 +2,12 @@ using Microsoft.Extensions.Logging;
 using SwiftlyS2.Shared.Memory;
 using SwiftlyS2.Shared.Misc;
 
-namespace zHitDamage7GC;
+namespace zHitDamage7MC;
 
 /// <summary>
 /// This is an example that shows how to hook and call native functions.
 /// </summary>
-public partial class zHitDamage7GC
+public partial class zHitDamage7MC
 {
 
   // Your delegate type of the function.

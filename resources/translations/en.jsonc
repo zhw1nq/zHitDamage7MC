@@ -1,7 +1,7 @@
 {
-  "prefix": "[gold]zHitDamage7GC [silver]» ",
-  "command.enabled": "[green]Damage numbers [default]enabled!",
-  "command.disabled": "[red]Damage numbers [default]disabled!",
-  "command.no_access": "[red]You do not have access to this feature!",
-  "command.only_players": "[red]This command can only be used by players!"
+  "prefix": "[GOLD]MyProject [SILVER]» [DEFAULT]",
+  "command.enabled": "[GREEN]Damage numbers [DEFAULT]enabled!",
+  "command.disabled": "[RED]Damage numbers [DEFAULT]disabled!",
+  "command.no_access": "[RED]You do not have access to this feature!",
+  "command.only_players": "[RED]This command can only be used by players!"
 }

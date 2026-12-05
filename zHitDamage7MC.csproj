@@ -7,9 +7,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <AssemblyName>zHitDamage7GC</AssemblyName>
+    <AssemblyName>zHitDamage7MC</AssemblyName>
     <OutputPath>$(MSBuildThisFileDirectory)build/</OutputPath>
-    <PublishDir>$(OutputPath)publish/zHitDamage7GC</PublishDir>
+    <PublishDir>$(OutputPath)publish/zHitDamage7MC</PublishDir>
   </PropertyGroup>
 
   <ItemGroup>
