@@ -217,44 +217,13 @@ public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
 
         if (!_playerManager.HasAccess(player))
         {
-            player.SendChat(FormatChatMessage(prefix, localizer["command.no_access"]));
+            player.SendChat($"{prefix}{localizer["command.no_access"]}");
             return;
         }
 
         var isEnabled = _playerManager.ToggleEnabled(player);
         var message = isEnabled ? localizer["command.enabled"] : localizer["command.disabled"];
-        player.SendChat(FormatChatMessage(prefix, message));
-    }
-
-    private static string FormatChatMessage(string prefix, string message)
-    {
-        if (string.IsNullOrEmpty(prefix))
-        {
-            return message;
-        }
-
-        if (EndsWithVisibleSpace(prefix) && message.StartsWith(' '))
-        {
-            return prefix + message.TrimStart(' ');
-        }
-
-        return prefix + message;
-    }
-
-    private static bool EndsWithVisibleSpace(string text)
-    {
-        for (int i = text.Length - 1; i >= 0; i--)
-        {
-            var ch = text[i];
-            if (ch < ' ')
-            {
-                continue;
-            }
-
-            return ch == ' ';
-        }
-
-        return false;
+        player.SendChat($"{prefix}{message}");
     }
 
     [GameEventHandler(HookMode.Post)]

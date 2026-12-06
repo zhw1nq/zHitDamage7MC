@@ -1,5 +1,5 @@
 {
-  "prefix": "[GOLD]7MC [SILVER]» [DEFAULT]",
+  "prefix": "[GOLD]7MC [SILVER]»[DEFAULT]",
   "command.enabled": "[GREEN]Hiển thị số sát thương [DEFAULT]đã bật!",
   "command.disabled": "[RED]Hiển thị số sát thương [DEFAULT]đã tắt!",
   "command.no_access": "[RED]Bạn không có quyền sử dụng tính năng này!",
