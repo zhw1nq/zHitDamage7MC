@@ -1,5 +1,5 @@
 {
-  "prefix": "[GOLD]MyProject [SILVER]» [DEFAULT]",
+  "prefix": "[GOLD]7MC [SILVER]» [DEFAULT]",
   "command.enabled": "[GREEN]Damage numbers [DEFAULT]enabled!",
   "command.disabled": "[RED]Damage numbers [DEFAULT]disabled!",
   "command.no_access": "[RED]You do not have access to this feature!",

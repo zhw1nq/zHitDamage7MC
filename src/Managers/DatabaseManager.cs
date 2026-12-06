@@ -168,7 +168,7 @@ public sealed class DatabaseManager : IDisposable
             var quotedTable = QuoteIdentifier(driver, tableName);
             var sql = $"SELECT enabled FROM {quotedTable} WHERE steam_id = @SteamId;";
 
-            var result = await connection.QuerySingleOrDefaultAsync<object?>(
+            var result = await connection.ExecuteScalarAsync(
                 new CommandDefinition(
                     sql,
                     new { SteamId = unchecked((long)steamId) },
