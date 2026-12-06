@@ -11,6 +11,7 @@ using SwiftlyS2.Shared.Misc;
 using SwiftlyS2.Shared.Players;
 using SwiftlyS2.Shared.Plugins;
 using SwiftlyS2.Shared.SchemaDefinitions;
+using SwiftlyS2.Shared.Translation;
 using zHitDamage7MC.Config;
 using zHitDamage7MC.Managers;
 using zHitDamage7MC.Shared;
@@ -207,23 +208,87 @@ public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
     {
         if (!context.IsSentByPlayer || context.Sender == null)
         {
-            context.Reply(Core.Localizer["command.only_players"]);
+            context.Reply(FormatLocalizedMessage(Core.Localizer, "command.only_players"));
             return;
         }
 
         var player = context.Sender;
         var localizer = Core.Translation.GetPlayerLocalizer(player);
-        var prefix = localizer["prefix"];
 
         if (!_playerManager.HasAccess(player))
         {
-            player.SendChat($"{prefix}{localizer["command.no_access"]}");
+            player.SendChat(FormatLocalizedMessage(localizer, "command.no_access"));
             return;
         }
 
         var isEnabled = _playerManager.ToggleEnabled(player);
-        var message = isEnabled ? localizer["command.enabled"] : localizer["command.disabled"];
-        player.SendChat($"{prefix}{message}");
+        var key = isEnabled ? "command.enabled" : "command.disabled";
+        player.SendChat(FormatLocalizedMessage(localizer, key));
+    }
+
+    private string FormatLocalizedMessage(ILocalizer localizer, string key, params object[] args)
+    {
+        var prefix = ResolvePrefix(localizer);
+        var message = args.Length > 0 ? localizer[key, args] : localizer[key];
+        return CombineWithPrefix(prefix, message);
+    }
+
+    private string ResolvePrefix(ILocalizer localizer)
+    {
+        var prefix = localizer["prefix"];
+        if (!string.IsNullOrEmpty(prefix) && !string.Equals(prefix, "prefix", StringComparison.Ordinal))
+        {
+            return prefix;
+        }
+
+        var serverPrefix = Core.Localizer["prefix"];
+        if (!string.IsNullOrEmpty(serverPrefix) && !string.Equals(serverPrefix, "prefix", StringComparison.Ordinal))
+        {
+            return serverPrefix;
+        }
+
+        return string.Empty;
+    }
+
+    private static string CombineWithPrefix(string prefix, string message)
+    {
+        if (string.IsNullOrEmpty(prefix))
+        {
+            return message;
+        }
+
+        if (string.IsNullOrEmpty(message))
+        {
+            return prefix;
+        }
+
+        if (message.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return message;
+        }
+
+        return HasTrailingSpace(prefix) || char.IsWhiteSpace(message[0])
+            ? $"{prefix}{message}"
+            : $"{prefix} {message}";
+    }
+
+    private static bool HasTrailingSpace(string prefix)
+    {
+        if (char.IsWhiteSpace(prefix[^1]))
+        {
+            return true;
+        }
+
+        if (prefix.EndsWith(']'))
+        {
+            var openIndex = prefix.LastIndexOf('[');
+            if (openIndex > 0 && char.IsWhiteSpace(prefix[openIndex - 1]))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     [GameEventHandler(HookMode.Post)]
