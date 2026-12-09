@@ -294,29 +294,36 @@ public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
     [GameEventHandler(HookMode.Post)]
     public HookResult OnPlayerHurt(EventPlayerHurt @event)
     {
-        var attacker = @event.AttackerPlayer;
-        var victim = @event.UserIdPlayer;
-
-        if (attacker == null || victim == null || !attacker.IsValid || !victim.IsValid)
+        try
         {
-            return HookResult.Continue;
-        }
+            var attacker = @event.AttackerPlayer;
+            var victim = @event.UserIdPlayer;
 
-        if (attacker.IsFakeClient || attacker.PlayerID == victim.PlayerID)
+            if (attacker == null || victim == null || !attacker.IsValid || !victim.IsValid)
+            {
+                return HookResult.Continue;
+            }
+
+            if (attacker.IsFakeClient || attacker.PlayerID == victim.PlayerID)
+            {
+                return HookResult.Continue;
+            }
+
+            if (!_playerManager.HasAccess(attacker) || !_playerManager.IsEnabled(attacker))
+            {
+                return HookResult.Continue;
+            }
+
+            var damage = @event.ActualDmgHealth;
+            var isCrit = @event.ActualHitGroup == HitGroup_t.HITGROUP_HEAD;
+            var weapon = @event.Weapon;
+
+            _damageManager.ProcessDamage(attacker, victim, damage, isCrit, weapon);
+        }
+        catch (Exception ex)
         {
-            return HookResult.Continue;
+            Core.Logger.LogError(ex, "[zHitDamage7MC] Error handling OnPlayerHurt event.");
         }
-
-        if (!_playerManager.HasAccess(attacker) || !_playerManager.IsEnabled(attacker))
-        {
-            return HookResult.Continue;
-        }
-
-        var damage = @event.ActualDmgHealth;
-        var isCrit = @event.ActualHitGroup == HitGroup_t.HITGROUP_HEAD;
-        var weapon = @event.Weapon;
-
-        _damageManager.ProcessDamage(attacker, victim, damage, isCrit, weapon);
 
         return HookResult.Continue;
     }

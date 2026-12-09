@@ -69,7 +69,7 @@ public sealed class DamageManager
             return;
         }
 
-        if (damage <= 0)
+        if (!attacker.IsValid || !victim.IsValid || damage <= 0)
         {
             return;
         }
@@ -80,7 +80,28 @@ public sealed class DamageManager
         }
         else
         {
-            ShowDamageParticles(attacker, victim, damage, isCrit, weapon, null, null, config);
+            var attackerId = attacker.PlayerID;
+            var victimId = victim.PlayerID;
+            Vector? storedPosition = null;
+            bool? storedIsDucking = null;
+            if (TryCaptureVictimPosition(victim, out var victimPos, out var isDucking))
+            {
+                storedPosition = victimPos;
+                storedIsDucking = isDucking;
+            }
+
+            // Defer entity creation and SetTransmitState out of FireEventHook.
+            _core.Scheduler.NextTick(() =>
+            {
+                var currentAttacker = _core.PlayerManager.GetPlayer(attackerId);
+                if (currentAttacker == null || !currentAttacker.IsValid)
+                {
+                    return;
+                }
+
+                var currentVictim = _core.PlayerManager.GetPlayer(victimId);
+                ShowDamageParticles(currentAttacker, currentVictim, damage, isCrit, weapon, storedPosition, storedIsDucking, config);
+            });
         }
     }
 
@@ -170,12 +191,10 @@ public sealed class DamageManager
                 data.IsCrit = isCrit;
                 data.Weapon = weapon;
 
-                var victimPawn = victim.PlayerPawn;
-                if (victimPawn?.AbsOrigin != null)
+                if (TryCaptureVictimPosition(victim, out var victimPos, out var isDucking))
                 {
-                    var origin = victimPawn.AbsOrigin.Value;
-                    data.Position = new Vector(origin.X, origin.Y, origin.Z);
-                    data.IsDucking = (victimPawn.Flags & 2) != 0;
+                    data.Position = victimPos;
+                    data.IsDucking = isDucking;
                 }
 
                 var delaySeconds = Math.Max(0.01f, config.Shotgun.AccumulationDelaySeconds);
@@ -234,8 +253,13 @@ public sealed class DamageManager
         bool? storedIsDucking,
         PluginConfig config)
     {
+        if (!attacker.IsValid)
+        {
+            return;
+        }
+
         var attackerPawn = attacker.PlayerPawn;
-        if (attackerPawn?.AbsOrigin == null)
+        if (attackerPawn == null || !attackerPawn.IsValid || attackerPawn.AbsOrigin == null)
         {
             return;
         }
@@ -248,10 +272,8 @@ public sealed class DamageManager
             victimPos = storedPosition.Value;
             isDucking = storedIsDucking ?? false;
         }
-        else if (victim?.PlayerPawn?.AbsOrigin != null)
+        else if (TryCaptureVictimPosition(victim, out victimPos, out isDucking))
         {
-            victimPos = victim.PlayerPawn.AbsOrigin.Value;
-            isDucking = (victim.PlayerPawn.Flags & 2) != 0;
         }
         else
         {
@@ -420,9 +442,31 @@ public sealed class DamageManager
         }
     }
 
+    private static bool TryCaptureVictimPosition(IPlayer? victim, out Vector position, out bool isDucking)
+    {
+        position = default;
+        isDucking = false;
+
+        if (victim == null || !victim.IsValid)
+        {
+            return false;
+        }
+
+        var victimPawn = victim.PlayerPawn;
+        if (victimPawn == null || !victimPawn.IsValid || victimPawn.AbsOrigin == null)
+        {
+            return false;
+        }
+
+        var origin = victimPawn.AbsOrigin.Value;
+        position = new Vector(origin.X, origin.Y, origin.Z);
+        isDucking = (victimPawn.Flags & 2) != 0;
+        return true;
+    }
+
     private void ApplyTransmitRules(CParticleSystem particle, IPlayer attacker, PluginConfig config)
     {
-        if (!config.OnlyAttackerVisible)
+        if (!config.OnlyAttackerVisible || !particle.IsValid || !attacker.IsValid)
         {
             return;
         }
@@ -433,17 +477,34 @@ public sealed class DamageManager
         if (config.SpectatorsCanSee)
         {
             var attackerPawn = attacker.PlayerPawn;
-            if (attackerPawn != null)
+            if (attackerPawn != null && attackerPawn.IsValid)
             {
+                var attackerPawnIndex = attackerPawn.Index;
                 foreach (var other in _core.PlayerManager.GetAllPlayers())
                 {
-                    if (other.IsValid && !other.IsAlive && other.PlayerID != attacker.PlayerID)
+                    if (!other.IsValid || other.IsAlive || other.PlayerID == attacker.PlayerID)
                     {
-                        var obsTarget = other.PlayerPawn?.ObserverServices?.ObserverTarget.Value;
-                        if (obsTarget != null && obsTarget.Index == attackerPawn.Index)
-                        {
-                            particle.SetTransmitState(true, other.PlayerID);
-                        }
+                        continue;
+                    }
+
+                    var observerPawn = other.Pawn is { IsValid: true } basePawn
+                        ? basePawn
+                        : other.PlayerPawn;
+                    if (observerPawn == null || !observerPawn.IsValid)
+                    {
+                        continue;
+                    }
+
+                    var obsServices = observerPawn.ObserverServices;
+                    if (obsServices == null || !obsServices.IsValid)
+                    {
+                        continue;
+                    }
+
+                    var obsTarget = obsServices.ObserverTarget.Value;
+                    if (obsTarget != null && obsTarget.IsValid && obsTarget.Index == attackerPawnIndex)
+                    {
+                        particle.SetTransmitState(true, other.PlayerID);
                     }
                 }
             }
