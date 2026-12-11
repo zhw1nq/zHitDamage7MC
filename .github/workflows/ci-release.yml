@@ -1,0 +1,96 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+-*"
+      - "v*"
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Detect plugin project
+        id: meta
+        shell: pwsh
+        run: |
+          $csproj = Get-ChildItem -Path . -MaxDepth 1 -Filter '*.csproj' | Select-Object -First 1
+          if (-not $csproj) {
+            Write-Error "No root .csproj file found."
+            exit 1
+          }
+          [xml]$xml = Get-Content $csproj.FullName -Raw
+          $asm = ($xml.Project.PropertyGroup.AssemblyName | Where-Object { $_ } | Select-Object -First 1)
+          if ([string]::IsNullOrWhiteSpace($asm)) {
+            $asm = [System.IO.Path]::GetFileNameWithoutExtension($csproj.Name)
+          }
+          "csproj=$($csproj.Name)" >> $env:GITHUB_OUTPUT
+          "name=$($asm.Trim())" >> $env:GITHUB_OUTPUT
+          Write-Host "Detected project: $($csproj.Name) (PluginName: $($asm.Trim()))"
+
+      - name: Restore dependencies
+        run: dotnet restore "${{ steps.meta.outputs.csproj }}"
+
+      - name: Build (Release)
+        run: dotnet build "${{ steps.meta.outputs.csproj }}" -c Release --no-restore
+
+      - name: Publish & Package Release
+        id: pkg
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $csproj = "${{ steps.meta.outputs.csproj }}"
+          $name = "${{ steps.meta.outputs.name }}"
+          $tag = "${{ github.ref_name }}"
+          $stageRoot = Join-Path $PWD "release_stage"
+          $pluginDir = Join-Path $stageRoot $name
+
+          if (Test-Path $stageRoot) { Remove-Item $stageRoot -Recurse -Force }
+          New-Item -ItemType Directory -Path $pluginDir -Force | Out-Null
+
+          dotnet publish $csproj -c Release -p:PublishDir="$pluginDir/"
+
+          Get-ChildItem -Path $pluginDir -Recurse -File | Where-Object {
+            $_.Name.EndsWith('.deps.json', [System.StringComparison]::OrdinalIgnoreCase) -or
+            $_.Extension -in '.pdb', '.xml'
+          } | Remove-Item -Force
+
+          $zipPath = Join-Path $PWD "$name-$tag.zip"
+          if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+          Compress-Archive -Path $pluginDir -DestinationPath $zipPath -Force
+
+          Write-Host "Created release archive: $zipPath"
+          Get-ChildItem -Path $pluginDir -Recurse -File | ForEach-Object {
+            Write-Host "  $($_.FullName.Substring($stageRoot.Length + 1))"
+          }
+          "zip=$name-$tag.zip" >> $env:GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.pkg.outputs.zip }}
+          generate_release_notes: true

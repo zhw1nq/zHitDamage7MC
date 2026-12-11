@@ -17,3 +17,9 @@ AI-READ-DOCS-HERE/
 .DS_Store
 Thumbs.db
 
+bin/
+obj/
+examples/
+example/
+release_stage/
+*.zip
