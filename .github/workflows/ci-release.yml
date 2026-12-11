@@ -36,7 +36,7 @@ jobs:
         id: meta
         shell: pwsh
         run: |
-          $csproj = Get-ChildItem -Path . -MaxDepth 1 -Filter '*.csproj' | Select-Object -First 1
+          $csproj = Get-ChildItem -Path . -Filter '*.csproj' -File | Select-Object -First 1
           if (-not $csproj) {
             Write-Error "No root .csproj file found."
             exit 1
