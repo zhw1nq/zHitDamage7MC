@@ -10,6 +10,12 @@
     <AssemblyName>zHitDamage7MC</AssemblyName>
     <OutputPath>$(MSBuildThisFileDirectory)build/</OutputPath>
     <PublishDir>$(OutputPath)publish/zHitDamage7MC</PublishDir>
+  
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,7 +24,7 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.13" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.13" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.13" ExcludeAssets="runtime" PrivateAssets="all" />
-    <PackageReference Include="SwiftlyS2.CS2" Version="*" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="SwiftlyS2.CS2" Version="*-*" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,6 +37,12 @@
     <Compile Remove="examples\**\*.cs" />
     <Compile Remove="draft\**\*.cs" />
   </ItemGroup>
+  <Target Name="CleanPublishArtifacts" AfterTargets="Publish" BeforeTargets="CreateZip">
+    <ItemGroup>
+      <PublishArtifactsToDelete Include="$(PublishDir)/**/*.deps.json;$(PublishDir)/**/*.pdb;$(PublishDir)/**/*.xml" />
+    </ItemGroup>
+    <Delete Files="@(PublishArtifactsToDelete)" />
+  </Target>
 
   <Target Name="CreateZip" AfterTargets="Publish">
     <ItemGroup>

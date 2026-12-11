@@ -1,0 +1,52 @@
+{
+  "HitDamage": {
+    "Enabled": true,
+    "FreeAccess": true,
+    // Permission checked when FreeAccess is false
+    "RequiredPermission": "",
+    "Commands": [ "hit", "hits", "damage", "dmg", "damages" ],
+    "CommandsEnabled": true,
+    "Debug": false,
+    "OnlyAttackerVisible": true,
+    "SpectatorsCanSee": true,
+
+    // Placeholder: {digit} for 0-9
+    "Particles": {
+      "NMPathPattern": "particles/thuyskieu/hdg/7mau_dmg_{digit}_n.vpcf",
+      "HSPathPattern": "particles/thuyskieu/hdg/7mau_dmg_{digit}_h.vpcf"
+    },
+
+    "Shotgun": {
+      "Weapons": [ "xm1014", "nova", "mag7", "sawedoff" ],
+      "AccumulationDelaySeconds": 0.1
+    },
+
+    "Display": {
+      "Distance": 40.0,
+      "DurationSeconds": 2.0,
+      "SpacingBase": 6.0,
+      "DistanceScaleThreshold": 700.0,
+      "HeightOffsetStandingNormal": 35.0,
+      "HeightOffsetStandingCrit": 60.0,
+      "HeightOffsetDuckingNormal": 25.0,
+      "HeightOffsetDuckingCrit": 45.0,
+      "RandomSpreadHorizontal": 1.0,
+      "RandomSpreadVertical": 10.0
+    },
+
+    "Sounds": {
+      "Enabled": false,
+      "HitSoundEvent": "",
+      "CritSoundEvent": "",
+      "Volume": 0.5,
+      "Pitch": 1.0
+    },
+
+    // ConnectionName defined in SwiftlyS2 configs/database.jsonc
+    "Database": {
+      "Enabled": true,
+      "ConnectionName": "misc",
+      "TableName": "zhitdamage_players"
+    }
+  }
+}

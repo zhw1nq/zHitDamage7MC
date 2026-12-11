@@ -18,12 +18,7 @@ using zHitDamage7MC.Shared;
 
 namespace zHitDamage7MC;
 
-[PluginMetadata(
-    Id = "zHitDamage7MC",
-    Version = "1.0.0",
-    Name = "zHitDamage7MC",
-    Author = "vhming",
-    Description = "Hit Damages")]
+[PluginMetadata(Id = "zHitDamage7MC", Version = "3.5.0", Name = "zHitDamage7MC", Author = "vhming", Description = "")]
 public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
 {
     private IOptionsMonitor<PluginConfig> _configMonitor = null!;
@@ -63,7 +58,6 @@ public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
             _ = Task.Run(() => _databaseManager.InitializeAsync());
         }
 
-        // Core events
         _clientPutInServerDelegate = OnClientPutInServer;
         Core.Event.OnClientPutInServer += _clientPutInServerDelegate;
 
@@ -76,7 +70,6 @@ public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
         _mapUnloadDelegate = OnMapUnload;
         Core.Event.OnMapUnload += _mapUnloadDelegate;
 
-        // Register commands from config
         RegisterCommands();
 
         if (hotReload)
@@ -84,7 +77,6 @@ public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
             _playerManager.LoadOnlinePlayers();
         }
 
-        // Listen for config reload
         _configMonitor.OnChange(_config =>
         {
             Core.Scheduler.NextTick(() =>
@@ -145,7 +137,7 @@ public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
     private void InitializeConfiguration()
     {
         const string configFileName = "config.jsonc";
-        const string configTemplateName = "config.template.jsonc";
+        const string configTemplateName = "template.jsonc";
 
         Core.Configuration
             .InitializeWithTemplate(configFileName, configTemplateName)
@@ -181,11 +173,9 @@ public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
             return;
         }
 
-        // Register primary command with sw_ prefix
         var guid = Core.Command.RegisterCommand(primary, OnToggleCommand, registerRaw: false);
         _registeredCommandGuids.Add(guid);
 
-        // Register aliases
         foreach (var alias in config.Commands.Skip(1))
         {
             if (!string.IsNullOrWhiteSpace(alias) && !string.Equals(alias, primary, StringComparison.OrdinalIgnoreCase))

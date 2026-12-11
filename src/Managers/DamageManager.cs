@@ -90,7 +90,6 @@ public sealed class DamageManager
                 storedIsDucking = isDucking;
             }
 
-            // Defer entity creation and SetTransmitState out of FireEventHook.
             _core.Scheduler.NextTick(() =>
             {
                 var currentAttacker = _core.PlayerManager.GetPlayer(attackerId);
@@ -284,11 +283,9 @@ public sealed class DamageManager
         var attackerPos = attackerPawn.AbsOrigin.Value;
         var dist = (attackerPos - victimPos).Length();
 
-        // Calculate view-aligned direction vectors based on yaw (matches Metamod AngleVectors logic)
         var yawAngle = new QAngle(0, eyeAngles.Yaw, 0);
         yawAngle.ToDirectionVectors(out var fwd, out var right, out _);
 
-        // Fallback safety if forward/right degenerates
         if (Math.Abs(fwd.X) < 1e-4f && Math.Abs(fwd.Y) < 1e-4f)
         {
             var dir = victimPos - attackerPos;
@@ -306,15 +303,12 @@ public sealed class DamageManager
             }
         }
 
-        // Distance-based spacing scale: increases readability at longer distances
         var d = dist > config.Display.DistanceScaleThreshold
             ? (dist / config.Display.DistanceScaleThreshold * config.Display.SpacingBase)
             : config.Display.SpacingBase;
 
-        // Base position starts at victim origin
         var basePos = victimPos;
 
-        // Digits extraction: lowest to highest digit (dmgnums[0] = units, dmgnums[1] = tens, ...)
         var dmgnums = new List<int>();
         var tempDamage = Math.Max(1, damage);
         while (tempDamage > 0)
@@ -326,12 +320,10 @@ public sealed class DamageManager
         var count = dmgnums.Count;
         var l = (int)Math.Ceiling(count / 2.0);
 
-        // Random horizontal jitter along the right basis vector (matches Metamod: right * d * l * random[-0.5, 1.0])
         var horizontalJitter = (float)(_random.NextDouble() * 1.5 - 0.5) * config.Display.RandomSpreadHorizontal;
         basePos.X += right.X * d * l * horizontalJitter;
         basePos.Y += right.Y * d * l * horizontalJitter;
 
-        // Vertical height offset (standing vs ducking, normal vs headshot/crit)
         float baseHeight = isCrit
             ? (isDucking ? config.Display.HeightOffsetDuckingCrit : config.Display.HeightOffsetStandingCrit)
             : (isDucking ? config.Display.HeightOffsetDuckingNormal : config.Display.HeightOffsetStandingNormal);
@@ -342,7 +334,6 @@ public sealed class DamageManager
         var dif = config.Display.Distance;
         var firstParticlePath = string.Empty;
 
-        // Loop from most significant digit down to 0 (matches Metamod)
         for (int i = count - 1; i >= 0; i--)
         {
             var digit = dmgnums[i];
@@ -369,10 +360,8 @@ public sealed class DamageManager
             }
         }
 
-        // Optional sound emission
         PlayHitSound(attacker, isCrit, config);
 
-        // In-game debug message for verifying particle appearance and damage
         if (config.Debug)
         {
             var victimName = victim?.Name ?? "Unknown";

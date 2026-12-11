@@ -77,9 +77,6 @@ public sealed class PlayerManager
         }
     }
 
-    /// <summary>
-    /// Checks whether hit damage is enabled for this player. Default is true (enabled).
-    /// </summary>
     public bool IsEnabled(IPlayer player)
     {
         var steamId = player.SteamID;
