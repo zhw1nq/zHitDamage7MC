@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -18,7 +18,7 @@ using zHitDamage7MC.Shared;
 
 namespace zHitDamage7MC;
 
-[PluginMetadata(Id = "zHitDamage7MC", Version = "3.6.0", Name = "zHitDamage7MC", Author = "vhming", Description = "")]
+[PluginMetadata(Id = "zHitDamage7MC", Version = "3.7.0", Name = "zHitDamage7MC", Author = "vhming", Description = "")]
 public partial class zHitDamage7MC : BasePlugin, IZHitDamageApi
 {
     private IOptionsMonitor<PluginConfig> _configMonitor = null!;
